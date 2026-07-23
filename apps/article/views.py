@@ -17,6 +17,9 @@ from django.core.mail import send_mail
 from apps.article.tasks import import_article_from_csv_task
 from apps.users.models import User
 from celery.result import AsyncResult
+import logging
+
+logger = logging.getLogger('django')
 
 class ArticleListAPIView(APIView):
     permission_classes = [AllowAny]
@@ -81,6 +84,7 @@ class ArticleListCreateView(generics.ListCreateAPIView):
         return Article.objects.all()
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+        logger.debug('this is a test log')
 
 class ArticleRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Article.objects.all()
@@ -104,12 +108,18 @@ class ArticleRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView)
 class ArticleViewSet(ModelViewSet):
     queryset = Article.objects.all()
     serializer_class = ArticleSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
+        logger.warning('this is a test log')
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def publish(self, request, pk):
         article = get_object_or_404(Article, pk=pk)
         article.is_published = True
         article.save()
+        logger.info('published article')
         add.delay(8,9)
         return Response(status=status.HTTP_201_CREATED)
 

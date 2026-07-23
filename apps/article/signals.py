@@ -6,13 +6,13 @@ from apps.article.models import Article
 from django.core.mail import send_mail
 
 
-@receiver(post_save, sender=Article)
-def send_thankfull_message(sender, instance, created, **kwargs):
-    if created:
-        send_mail(
-            subject='Thankful Article',
-            message = kwargs.get('message'),
-            from_email='myemail@gmail.com',
-            recipient_list=[instance.author.email],
-
-        )
+# @receiver(post_save, sender=Article)
+# def send_thankfull_message(sender, instance, created, **kwargs):
+#     if created:
+#         send_mail(
+#             subject='Thankful Article',
+#             message = kwargs.get('message'),
+#             from_email='myemail@gmail.com',
+#             recipient_list=[instance.author.email],
+#
+#         )
