@@ -26,7 +26,7 @@ class Organization(BaseModel):
 
 
 
-class MemberShip(BaseModel):
+class Membership(BaseModel):
     ROLE_CHOICES = [
         ('admin', 'ادمین'),
         ('manager', 'مدیر'),

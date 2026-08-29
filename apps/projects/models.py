@@ -38,16 +38,84 @@ class Task(BaseModel):
         (3, 'High'),
         (4, 'Critical'),
     ]
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='tasks')
-    assignee = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='tasks')
-    reporter = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name='tasks_reporter')
-    priority = models.IntegerField(default=0, choices=PRIORITY_CHOICES)
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='tasks'
+    )
+
+    issue_type = models.ForeignKey(
+        "issue_types.IssueType",
+        on_delete=models.PROTECT,
+        related_name="tasks",
+        null=True,
+        blank=True,
+    )
+
+    sprint = models.ForeignKey(
+        "sprints.Sprint",
+        on_delete=models.SET_NULL,
+        related_name="tasks",
+        null=True,
+        blank=True,
+    )
+
+    status = models.ForeignKey(
+        "workflows.WorkflowStatus",
+        on_delete=models.PROTECT,
+        related_name="tasks",
+        null=True,
+        blank=True,
+    )
+
+    assignee = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tasks'
+    )
+
+    reporter = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='tasks_reporter'
+    )
+
+    priority = models.IntegerField(
+        default=0,
+        choices=PRIORITY_CHOICES
+    )
+
     is_done = models.BooleanField(default=False)
-    due_date = models.DateTimeField(null=True, blank=True)
-    estimated_hours = models.DecimalField(max_digits=5, decimal_places=2)
-    tags = models.JSONField(default=list, blank=True)
+
+    due_date = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    estimated_hours = models.DecimalField(
+        max_digits=5,
+        decimal_places=2
+    )
+
+    tags = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    labels = models.ManyToManyField(
+        "labels.Label",
+        related_name="tasks",
+        blank=True,
+    )
+
     class Meta:
         verbose_name = 'تسک'
         verbose_name_plural = 'تسک'
